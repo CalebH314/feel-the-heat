@@ -2,6 +2,11 @@
 <html>
     <head>
         <title>Feel the Heat</title>
+        <style>
+            body { margin:0; background:#222; display:flex; justify-content:center; align-items:center; height:100vh; }
+            canvas { background:#fff; }
+        </style>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/processing.js/1.6.6/processing.min.js"></script>
     </head>
     <body>
         <canvas id="game" width="400" height="400" tabindex="0"></canvas>
@@ -26,7 +31,7 @@
                                     set: function(v) { processing[n] = v;}
                                 })
                             }catch (e) {skipped.push(n); }
-                        });
+                        })(name);
                     }
                     window.getImage = function(path){
                         return processing.loadImage("https://www.kasandbox.org/programming-images/" + path + ".png");
@@ -99,11 +104,12 @@
                         this.px = this.x;
                         this.py = this.y;
                         this.y += this.yv;
-                        this.yx += this.grav
+                        this.yv += this.grav
                         this.x += this.xv;
                         this.xv = 0;
 
                         if(keys[LEFT]){
+                            console.log('Left!!');
                             if(keys[SHIFT] && this.energy > 0){
                                 this.xv = -5;
                                 this.energy -= 0.5;
@@ -119,6 +125,7 @@
                         }
 
                         if(keys[RIGHT]){
+                            console.log('Right!!');
                             if(keys[SHIFT] && this.energy > 0){
                                 this.xv = 5;
                                 this.energy -= 0.5;
@@ -130,6 +137,7 @@
                             }
                         }
                         if(keys[UP] && this.canJump){
+                            console.log('Up!');
                             this.yv = this.jumpPower;
                             this.canJump = false;
                         }
@@ -241,10 +249,10 @@
                                 rect(this.x, this.y, this.w, this.h);
                                 fill(random(200, 255), 0, 0);
                                 for(var i = 0; i < 5; i++){
-                                    ellipse(random(this.x-5, this.x+5), random(this,y-5, this.y+5), 1, 1);
+                                    ellipse(random(this.x-5, this.x+5), random(this.y-5, this.y+5), 1, 1);
                                 }
                             break;
-                            case sign: 
+                            case 'sign': 
                                 fill(255, 255, 255);
                                 stroke(100, 0, 0);
                                 strokeWeight(2);
@@ -320,7 +328,7 @@
                         this.x += this.xv;
                         this.y += this.yv;
                         this.life --;
-                        if(this.ife <= 0 || pointBlocked(this.x, this.y)){
+                        if(this.life <= 0 || pointBlocked(this.x, this.y)){
                             this.dead = true;
                         }
                         else if(rectRect(this.x - this.r, this.y - this.r, this.r*2, this.r*2, player.x, player.y, player.w, player.h)){
@@ -342,14 +350,14 @@
                         b.cooldown --;
 
                         b.aim = atan2(py-cy, px-cx);
-                        if(dist(cx, cy, px, py) <= SHOOTER_RANGE && hasLineOfSight(cx, cy, px, py)){
+                        if(dist(cx, cy, px, py) <= shooterRange && hasLineOfSight(cx, cy, px, py)){
                         b.alert++;
-                            if(b.alert >= FIRE_REACTION && b.cooldown <= 0){
-                                var a = b.aim + random(-FIRE_SPREAD, FIRE_SPREAD);
-                                var s = FIRE_SPEED + random(-0.5, 0.5);
+                            if(b.alert >= fireReaction && b.cooldown <= 0){
+                                var a = b.aim + random(-fireSpread, fireSpread);
+                                var s = fireSpeed + random(-0.5, 0.5);
                                 fires.push(new Fire(cx + cos(b.aim) * 8, cy + sin(b.aim) * 8,
                                 cos(a) * s, sin(a) * s));
-                                b.cooldown = FIRE_COOLDOWN;
+                                b.cooldown = fireCooldown;
                             }
                         }
                         else{
@@ -362,7 +370,8 @@
                     
                     var levels = [
                         [
-                            
+                            '....P.....',
+                            'bbbbbbbbbb',
                         ],
                     ]
 
@@ -407,11 +416,13 @@
                                 }
                             }
                         }
+                        console.log("Level drawn successfully")
                     }
                     drawLevel();
 
                     draw = function(){
                         background(255, 50, 20, 180);
+                        player.move();
                         pushMatrix();
                         fill(255, 0, 0, hurtfill);
                         rect(0, 0, 400, 400);//Shows red if player got hit
@@ -448,7 +459,7 @@
                             if(blocks[i].checkColl(player)){
                                 switch(blocks[i].type){
                                     case 'portal':
-                                    if(level < levels.length-1){
+                                        if(level < levels.length-1){
                                             level ++;
                                             drawLevel();
                                         }
@@ -462,8 +473,8 @@
                                         player.health -= 1.5;
                                     break;
                                     case 'lava':
-                                        hurtfill = 150;
-                                        player.health -= 5;
+                                       hurtfill = 150;
+                                       player.health -= 5;
                                     break;
                                     case 'spike':
                                         hurtfill = 150;
@@ -482,13 +493,12 @@
                             }
                         }
                         player.draw();
-                       player.move();
                         if(player.health < 1){
                             drawLevel();
                             player.health = 100;
                         }
-                       if(player.y > 1000){
-                           drawLevel();
+                        if(player.y > 1000){
+                            drawLevel();
                         }
                         var hits = 0;
                         for(var f = fires.length - 1; f >= 0; f--){
@@ -518,6 +528,12 @@
                         rect(5, 40, 50, 4);
                         fill(0, 255, 0);
                         rect(5, 40, player.energy/2, 4);
+                    };
+                    keyPressed = function(){
+                        keys[keyCode] = true;
+                    }
+                    keyReleased = function(){
+                        keys[keyCode] = false;
                     }
                 })
             })
