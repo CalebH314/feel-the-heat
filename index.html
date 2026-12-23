@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Feel the Heat</title>
+    </head>
+    <body>
+        <canvas id="game" width="400" height="400" tabindex="0"></canvas>
+        <script>
+            window.addEventListener("load", function(){
+                new Processing(document.getElementById("game"), function(processing){
+                    processing.size(400, 400);
+                    var skipped = [];
+                    for(var name in processing){
+                        if(name.charAt(0) === "_"){
+                            continue;
+                        }
+                        if(name in window && ["print", "println"].indexOf(name) < 0){
+                            skipped.push(name);
+                            continue;
+                        }
+                        (function(n){
+                            try {
+                                Object.defineProperty(window, n, {
+                                    configurable: true,
+                                    get: function() {return processing[n];},
+                                    set: function(v) { processing[n] = v;}
+                                })
+                            }catch (e) {skipped.push(n); }
+                        });
+                    }
+                    window.getImage = function(path){
+                        return processing.loadImage("https://www.kasandbox.org/programming-images/" + path + ".png");
+                    };
+                    window.debug = function(){
+                        console.log.apply(console, arguments);
+                    };
+                    window.Program = {
+                        restart: function(){
+                            location.reload();
+                        },
+                        assertEqual: function(a, b){
+                            if(a !== b){
+                                console.log("assertion failed: " + a + "!== " + b);
+                            }
+                        }
+                    };
+                    console.log("Not exposed (clash with browser globals): " + skipped.join(", "));
+                    //ProcessingJS below: That's my specialty
+
+                    var keys = {};
+
+                    var cam = {
+                        x : 0,
+                        y : 0,
+                    }
+
+                    var hurtfill = 0;
+                    var owfill = 0;
+
+                    var hurtfill1 = 255;
+                    var hurtfill2 = 0;
+
+                    var isDashing = false;
+
+                    var rectRect = function(x1, y1, w1, h1, x2, y2, w2, h2){
+                        return(x1 + w1 > x2 && y1 + h1 > y2 && x1 < x2 + w2 && y1 < y2 + h2);
+                    };
+
+                    var player = function(x, y){
+                        this.x = x;
+                        this.y = y;
+                        this.w = 20;
+                        this.h = 20;
+
+                        this.xv = 0;
+                        this.yv = 0;
+                        this.grav = 0.32;
+
+                        this.canJump = false;
+                        this.jumpPower = -7
+
+                        this.health = 100;
+
+                        this.energy = 100;
+                    };
+                    player.prototype.draw = function(){
+                        fill(0, 0, 255);
+                        noStroke();
+                        rect(this.x, this.y, this.w, this.h);
+                        fill(0);
+                        ellipse(this.x+6, this.y+10, 4, 10);
+                        ellipse(this.x+14, this.y+10, 4, 10);
+                        fill(255, 0, 0);
+                        rect(this.x, this.y-5, 20, 3);
+                        fill(0, 255, 0);
+                        rect(this.x, this.y-5, this.health/5, 3);
+                    };
+                    player.prototype.move = function(){
+                        this.px = this.x;
+                        this.py = this.y;
+                        this.y += this.yv;
+                        this.yx += this.grav
+                        this.x += this.xv;
+                        this.xv = 0;
+
+                        if(keys[LEFT]){
+                            if(keys[SHIFT] && this.energy > 0){
+                                this.xv = -5;
+                                this.energy -= 0.5;
+                                isDashing = true;
+                            }
+                            else {
+                                this.xv -= 3;
+                                isDashing = false;
+                            }
+                        }
+                        else {
+                            isDashing = false;
+                        }
+
+                        if(keys[RIGHT]){
+                            if(keys[SHIFT] && this.energy > 0){
+                                this.xv = 5;
+                                this.energy -= 0.5;
+                                isDashing = true;
+                            }
+                            else {
+                                this.xv = 3;
+                                isDashing = false;
+                            }
+                        }
+                        if(keys[UP] && this.canJump){
+                            this.yv = this.jumpPower;
+                            this.canJump = false;
+                        }
+                    }
+                    player.prototype.collide = function(obj){
+                        if(obj.checkColl(this)){
+                            if(this.py <= obj.y - this.h){
+                                this.y = obj.y - this.h;
+                                this.canJump = true;
+                                this.yv = 0;
+                            }
+                            else if(this.px >= obj.x + obj.w){
+                                this.x = obj.x + obj.w;
+                                this.xv = 0;
+                            }
+                            else if(this.px <= obj.x - this.w){
+                                this.x = obj.x - this.w;
+                                this.xv = 0;
+                            }
+                            else if(this.py >= obj.y + obj.h){
+                                this.y = obj.y + obj.h;
+                                this.yv = -this.yv;
+                            }
+                            else {
+                                var ox = Math.min(this.x + this.w, obj.x + obj.w) - Math.max(this.x, obj.x);
+                                var oy = Math.min(this.y + this.h, obj.y + obj.h) - Math.max(this.y, obj.y);
+                                if(oy <= ox){
+                                    if(this.y + this.h / 2 < obj.y + obj.h / 2){
+                                        this.y = obj.y - this.h;
+                                        this.canJump = true;
+                                        this.yv = 0;
+                                    }
+                                    else{
+                                        this.yv = obj.y + obj.h;
+                                        this.yv = 0;
+                                    }
+                                }
+                                else if(this.x + this.w / 2 < obj.x + obj.w / 2){
+                                    this.x = obj.x - this.w;
+                                    this.xv = 0;
+                                }
+                                else{
+                                    this.x = obj.x + obj.w;
+                                    this.xv = 0;
+                                }
+                            }
+                        }
+                    }
+                    
+                    var player = new player(200, 200);
+
+                    var blocks = [];
+                    var fires = [];
+                    var shooterRange = 400;
+                    var fireSpeed = 4;
+                    var fireLife = 70;
+                    var fireCooldown = 3;
+                    var fireSpread = 0.08
+                    var fireDamage = 3;
+                    var fireReaction = 60
+                    
+                    var blocksFire = function(type){
+                        return type === 'block' || type === 'brick' || type === 'lava' || type === 'gas' || type === 'spike';
+                    };
+
+                    var Block = function(x, y, type){
+                        this.x = x;
+                        this.y = y;
+                        this.h = 20;
+                        this.w = 20;
+
+                        this.type = type;
+                        
+                        this.cooldown = 0;
+                        this.yv = 0;
+                        this.alert = 0;
+                        this.aim = 0;
+                    }
+                    Block.prototype.checkColl = function(obj){
+                        return(rectRect(this.x,this.y,this.w,this.h,obj.x,obj.y,obj.w,obj.h));
+                    };
+                    Block.prototype.display = function(){
+                        switch(this.type){
+                            case 'portal': 
+                                fill(187, 0, 255);
+                                ellipse(this.x+10, this.y+10, this.w, this.h);
+                            break;
+                            case 'spike':
+                                fill(0);
+                                triangle(this.x, this.y+20, this.x+20, this.y+20, this.x+10, this.y);
+                            break;
+                            case 'gas':
+                                fill(0, 255, 0, 50);
+                                rect(this.x, this.y, this.w, this.h);
+                            break;
+                            case 'flamethrower': 
+                                noStroke();
+                                fill(90);
+                                rect(this.x, this.y, this.w, this.h);
+                                stroke(255, 120, 0);
+                                strokeWeight(3);
+                                line(this.x+20, this.y+20, this.x+10+cos(this.aim)*12, this.y+10+sin(this.aim)*12);
+                                noStroke();
+                                fill(255, 120, 0);
+                                ellipse(this.x+10, this.y+10, 10, 10);
+                            break;
+                            case 'lava':
+                                fill(255, 0, 0);
+                                rect(this.x, this.y, this.w, this.h);
+                                fill(random(200, 255), 0, 0);
+                                for(var i = 0; i < 5; i++){
+                                    ellipse(random(this.x-5, this.x+5), random(this,y-5, this.y+5), 1, 1);
+                                }
+                            break;
+                            case sign: 
+                                fill(255, 255, 255);
+                                stroke(100, 0, 0);
+                                strokeWeight(2);
+                                rect(this.x, this.y, this.w, this.h/2);
+                                strokeWeight(5);
+                                line(this.x+10, this.y+11.5, this.x+10, this.y+20);
+                                stroke(0, 0, 0);
+                                strokeWeight(1);
+                                line(this.x+4, this.y+3, this.x+16, this.y+3);
+                                line(this.x+4, this.y+6, this.x+16, this.y+6);
+                                noStroke();
+                            break;
+                            case 'brick':
+                                stroke(0);
+                                strokeWeight(0.5);
+                                fill(184, 0, 0);
+                                rect(this.x, this.y, 5, 5);
+                                rect(this.x+5, this.y, 10, 5);
+                                rect(this.x+15, this.y, 5, 5);
+                                rect(this.x, this.y+5, 10, 5);
+                                rect(this.x+10, this.y+5, 10, 5);
+                                rect(this.x, this.y+10, 5, 5);
+                                rect(this.x+5, this.y+10, 10, 5);
+                                rect(this.x+15, this.y+10, 5, 5);
+                                rect(this.x, this.y+15, 10, 5);
+                                rect(this.x+10, this.y+15, 10, 5);
+                            break;
+                            case 'tramp':
+                                fill(200, 0, 100);
+                                arc(this.x+10,this.y+20, 20, 20, 180, 360);
+                            break;
+                            case 'block': 
+                                fill(50, 50, 50);
+                                rect(this.x, this.y, this.w, this.h);
+                            break;
+                        }
+                    }
+                    
+                    var pointBlocked = function(px, py){
+                        for(var i = 0; i < blocks.length; i++){
+                            var b = blocks[i];
+                            if(blocksFire(b.type) && px >= b.x && px < b.x + b.w && py >= b.y && py < b.y + b.h){
+                                return true;
+                            }
+                        }
+                        return false;
+                    }
+
+                    var hasLineOfSight = function(x1, y1, x2, y2){
+                        var steps = ceil(dist(x1, y1, x2, y2) / 4);
+                        for(var i = 1; i < steps; i++){
+                            var t = i / steps;
+                            if(pointBlocked(lerp(x1, x2, t), lerp(y1, y2, t))){
+                                return false;
+                            }
+                        }
+                        return true;
+                    }
+
+                    var Fire = function(x, y, xv, yv){
+                        this.x = x;
+                        this.y = y;
+                        this.xv = xv;
+                        this.yv = yv;
+                        this.r = 5;
+                        this.life = fireLife;
+                        this.dead = false;
+                        this.hitPlayer = false;
+                        this.red = random(180, 255);
+                        this.green = random(0, 50);
+                    };
+                    Fire.prototype.update = function(){
+                        this.x += this.xv;
+                        this.y += this.yv;
+                        this.life --;
+                        if(this.ife <= 0 || pointBlocked(this.x, this.y)){
+                            this.dead = true;
+                        }
+                        else if(rectRect(this.x - this.r, this.y - this.r, this.r*2, this.r*2, player.x, player.y, player.w, player.h)){
+                            this.dead = true;
+                            this.hitPlayer = true;
+                        }
+                    };
+                    Fire.prototype.display = function(){
+                        var t = this.life / fireLife;
+                        var size = 4 + t * 6;
+                        noStroke();
+                        fill(this.red, this.green, 0, 120 + t * 135);
+                        ellipse(this.x, this.y, size, size);
+                    }
+
+                    var updateShooter = function(b){
+                        var cx = b.x + 10, cy = b.y + 10;
+                        var px = player.x + player.w / 2, py = player.y + player.h / 2;
+                        b.cooldown --;
+
+                        b.aim = atan2(py-cy, px-cx);
+                        if(dist(cx, cy, px, py) <= SHOOTER_RANGE && hasLineOfSight(cx, cy, px, py)){
+                        b.alert++;
+                            if(b.alert >= FIRE_REACTION && b.cooldown <= 0){
+                                var a = b.aim + random(-FIRE_SPREAD, FIRE_SPREAD);
+                                var s = FIRE_SPEED + random(-0.5, 0.5);
+                                fires.push(new Fire(cx + cos(b.aim) * 8, cy + sin(b.aim) * 8,
+                                cos(a) * s, sin(a) * s));
+                                b.cooldown = FIRE_COOLDOWN;
+                            }
+                        }
+                        else{
+                            b.alert = 0;
+                        }
+                        
+                    }
+
+                    var level = 0;
+                    
+                    var levels = [
+                        [
+                            
+                        ],
+                    ]
+
+                    var drawLevel = function(){
+                        blocks = [];
+                        player.health = 100;
+                        player.energy = 100;
+                        for(var i = 0; i < levels[level].length; i++){
+                            for(var j = 0; j < levels[level][i].length; j++){
+                                switch(levels[level][i][j]){
+                                    case 'P':
+                                        player.x = j*20;
+                                        player.y = i*20;
+                                    break;
+                                    case '@': 
+                                        blocks.push(new Block(j*20, i*20, 'portal'));
+                                    break;
+                                    case '^':
+                                        blocks.push(new Block(j*20, i*20, 'spike'));
+                                    break;
+                                    case 'B':
+                                        blocks.push(new Block(j*20, i*20, 'brick'));
+                                    break;
+                                    case 'g': 
+                                        blocks.push(new Block(j*20, i*20, 'gas'));
+                                    break;
+                                    case '?':
+                                        blocks.push(new Block(j*20, i*20, 'sign'));
+                                    break;
+                                    case 'j':
+                                        blocks.push(new Block(j*20, i*20, 'tramp'));
+                                    break;
+                                    case 'l': 
+                                        blocks.push(new Block(j*20, i*20, 'lava'));
+                                    break;
+                                    case 'b':
+                                        blocks.push(new Block(j*20, i*20, 'block'));
+                                    break;
+                                    case 'S':
+                                        blocks.push(new Block(j*20, i*20, 'flamethrower'));
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    drawLevel();
+
+                    draw = function(){
+                        background(255, 50, 20, 180);
+                        pushMatrix();
+                        fill(255, 0, 0, hurtfill);
+                        rect(0, 0, 400, 400);//Shows red if player got hit
+                        fill(0, 255, 0, owfill);
+                        rect(0, 0, 400, 400);//Same thing, just green for gas
+                        owfill -= 8;//constantly getting it to return to normal
+                        hurtfill -= 8;//Same thing
+                        if(player.energy < 100 && player.energy > 1 && isDashing === false){
+                            player.energy += 0.2;
+                        }//Passive energy income
+                        if(player.health > 75){
+                            hurtfill2 = 255;
+                            hurtfill1 = 0;
+                        }//Changing the color of the health text
+                        else if(player.health > 25 && player.health < 75){
+                            hurtfill2 = 0;
+                            hurtfill1 = 0;
+                        }//Same thing
+                        else if(player.health < 25){
+                            hurtfill2 = 0;
+                            hurtfill1 = 255;
+                        }//Same thing!
+                        cam.x = lerp(cam.x, 200-player.x, 0.05);
+                        cam.y = lerp(cam.y, 200-player.y, 0.05);
+                        translate(cam.x, cam.y);
+                        for(var i = 0; i < blocks.length; i ++){
+                            blocks[i].display();
+                            if(blocks[i].type === 'flamethrower'){
+                                updateShooter(blocks[i]);
+                            }
+                            if(blocks[i].type === 'block' || blocks[i].type === 'brick' || blocks[i].type === 'salt' || blocks[i].type === 'flamethrower'){
+                                player.collide(blocks[i]);
+                            }
+                            if(blocks[i].checkColl(player)){
+                                switch(blocks[i].type){
+                                    case 'portal':
+                                    if(level < levels.length-1){
+                                            level ++;
+                                            drawLevel();
+                                        }
+                                        else{
+                                            level = 0;
+                                            drawLevel();
+                                        }
+                                    break;
+                                    case 'gas':
+                                        owfill = 95;
+                                        player.health -= 1.5;
+                                    break;
+                                    case 'lava':
+                                        hurtfill = 150;
+                                        player.health -= 5;
+                                    break;
+                                    case 'spike':
+                                        hurtfill = 150;
+                                        player.health -= 10;
+                                        player.yv = player.jumpPower;
+                                        player.canJump = false;
+                                    break;
+                                    case 'sign':
+                                        //empty for now
+                                    break;
+                                    case 'tramp':
+                                        player.yv = player.jumpPower*1.5;
+                                        player.canJump = false;
+                                    break;
+                                }
+                            }
+                        }
+                        player.draw();
+                       player.move();
+                        if(player.health < 1){
+                            drawLevel();
+                            player.health = 100;
+                        }
+                       if(player.y > 1000){
+                           drawLevel();
+                        }
+                        var hits = 0;
+                        for(var f = fires.length - 1; f >= 0; f--){
+                            fires[f].update();
+                            if(fires[f].hitPlayer){ hits++; }
+                            if(fires[f].dead){
+                                fires.splice(f, 1);
+                            }
+                            else{
+                                fires[f].display();
+                            }
+                        }
+                        if(hits > 0){
+                            hurtfill = 60;
+                            player.health -= hits * FIRE_DAMAGE;   // your existing health<1 check handles death
+                        }
+                        popMatrix();
+                        fill(100, 100, 100);
+                        rect(0, 0, 75, 50);
+                        fill(0, 0, 0);
+                        text("Health:", 10, 10);
+                        fill(hurtfill1, hurtfill2, 0);//Showing health AND health status with color!
+                        text(player.health, 50, 10);
+                        fill(0, 0, 0);
+                        text("Energy: ", 10, 30);
+                        fill(255, 0, 0);
+                        rect(5, 40, 50, 4);
+                        fill(0, 255, 0);
+                        rect(5, 40, player.energy/2, 4);
+                    }
+                })
+            })
+        </script>
+    </body>
+</html>
