@@ -403,11 +403,15 @@
                             '   BBBBBBBBBB  BBBBBBBBBB  BBBBBBBBBB',
                         ],
                         [
-                            '',
-                            '',
-                            '',
-                            '',
-                            '',
+                            '                ^^  @',
+                            '              BBBBBBBB',
+                            '              B',
+                            '              B',
+                            'B             B',
+                            'B  P          B',
+                            'B             B',
+                            'B  ?      ?  jB',
+                            'BBBBBBBBBBBBBBB',
                         ],
                     ]
 
@@ -536,6 +540,12 @@
                                             case 2:
                                                 text("If you\'re wondering how on earth \nyou ended up here, DON\'T. All \nwill be revealed in good time. \n\nOh, and Shift is dash I suppose...\nJust don\'t dash too much", -45, 0);
                                             break;
+                                            case 3:
+                                                if(player.x < 120){
+                                                    text("Did you overexert yourself? Ha! Ha!", 20, 80);
+                                                } else if(player.x > 120 && player.x < 300){
+                                                    text("Hm, that\'s too high to jump, \nwonder how you'd get up there...", 100, 80);
+                                                }
                                         };
                                     break;
                                     case 'tramp':
