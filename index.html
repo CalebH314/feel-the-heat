@@ -254,7 +254,7 @@
                                 noStroke();
                                 fill(255, 0, 0);
                                 rect(this.x, this.y, this.w, this.h);
-                                fill(random(200, 255), 0, 0);
+                                fill(random(100, 255), 0, 0);
                                 for(var i = 0; i < 7; i++){
                                     ellipse(random(this.x-5, this.x+5), random(this.y-5, this.y+5), 1, 1);
                                 }
@@ -402,6 +402,13 @@
                             '   BllllllllB  BllllllllB  BllllllllB',
                             '   BBBBBBBBBB  BBBBBBBBBB  BBBBBBBBBB',
                         ],
+                        [
+                            '',
+                            '',
+                            '',
+                            '',
+                            '',
+                        ],
                     ]
 
                     var drawLevel = function(){
@@ -465,9 +472,9 @@
                             player.energy += 0.2;
                         }//Passive energy income
                         else if(player.energy < 1){
-                            player.health --;
-                            playerFill1 -= 3;
-                            playerFill2 += 3;
+                            player.health -= 0.5;
+                            playerFill1 -= 2;
+                            playerFill2 += 2;
                         }
                         if(player.health > 75){
                             hurtfill2 = 255;
