@@ -78,7 +78,7 @@
                     var fireDamage = 3;
                     var fireReaction = 60
 
-                    var level = 0;
+                    var level = 2;
 
                     var rectRect = function(x1, y1, w1, h1, x2, y2, w2, h2){ // checks to see if two rectangles are contacting
                         return(x1 + w1 > x2 && y1 + h1 > y2 && x1 < x2 + w2 && y1 < y2 + h2);
@@ -202,7 +202,7 @@
                     
                     var player = new player(200, 200);//Player declaration
                     
-                    var blocksFire = function(type){
+                    var blocksFire = function(type){ //What blocks can block flamethrowers
                         return type === 'block' || type === 'brick' || type === 'lava' || type === 'gas' || type === 'spike';
                     };
 
@@ -248,10 +248,11 @@
                                 ellipse(this.x+10, this.y+10, 10, 10);
                             break;
                             case 'lava':
+                                noStroke();
                                 fill(255, 0, 0);
                                 rect(this.x, this.y, this.w, this.h);
                                 fill(random(200, 255), 0, 0);
-                                for(var i = 0; i < 5; i++){
+                                for(var i = 0; i < 7; i++){
                                     ellipse(random(this.x-5, this.x+5), random(this.y-5, this.y+5), 1, 1);
                                 }
                             break;
@@ -369,15 +370,34 @@
                         
                     }
                     
-                    var levels = [
+                    var levels = [ //building levels, bitmap style! Love that~ (Credit to Liam K of Khan Academy- he made all of this possible with his platformer tutorial)
                         [
-                            'BBBBBBBBB',
-                            'B       B',
-                            'B       B',
-                            'B       B',
-                            'B       B',
-                            'B   P   B',
-                            'BBBBBBBBB',
+                            'BBBBBBBBBBBBBBBBBBBBBB',
+                            'B                    B',
+                            'B   P                B',
+                            'B                    B',
+                            'B                    B',
+                            'B   ?              @ B',
+                            'BBBBBBBBBBBBBBBBBBBBBB',
+                        ],
+                        [
+                            'P',
+                            '?       ^^^       @',
+                            'BBBBBBBBBBBBBBBBBBBBB',
+                        ],
+                        [
+                            '',
+                            'P',
+                            '',
+                            '',
+                            '?                                     @',
+                            'BBBB        BBBB        BBBB        BBBB',
+                            '   B        B  B        B  B        B',
+                            '   BllllllllB  BllllllllB  BllllllllB',
+                            '   BllllllllB  BllllllllB  BllllllllB',
+                            '   BllllllllB  BllllllllB  BllllllllB',
+                            '   BllllllllB  BllllllllB  BllllllllB',
+                            '   BBBBBBBBBB  BBBBBBBBBB  BBBBBBBBBB',
                         ],
                     ]
 
@@ -388,7 +408,7 @@
                         for(var i = 0; i < levels[level].length; i++){
                             for(var j = 0; j < levels[level][i].length; j++){
                                 switch(levels[level][i][j]){
-                                    case 'P':
+                                    case 'P': //Type that letter into the Bitmap and you get a block of that kind!
                                         player.x = j*20;
                                         player.y = i*20;
                                     break;
@@ -480,7 +500,7 @@
                                     break;
                                     case 'lava':
                                        hurtfill = 150;
-                                       player.health -= 5;
+                                       player.health -= 4;
                                     break;
                                     case 'spike':
                                         hurtfill = 150;
@@ -489,7 +509,17 @@
                                         player.canJump = false;
                                     break;
                                     case 'sign':
-                                        //empty for now
+                                        switch(level){
+                                            case 0:
+                                                text("Bad morning. Or at least not a \ngood one. Get to that portal. \nArrow keys to move.", 45, 65);
+                                            break;
+                                            case 1:
+                                                text("Avoid stuff that looks not fun\n(aka everything in this ghastly place)", -50, -5);
+                                            break;
+                                            case 2:
+                                                text("If you\'re wondering how on earth \nyou ended up here, DON\'T. All \nwill be revealed in good time. \n\nOh, and Shift is dash I suppose...\nJust don\'t dash too much", -45, 0);
+                                            break;
+                                        };
                                     break;
                                     case 'tramp':
                                         player.yv = player.jumpPower*1.5;
