@@ -83,6 +83,8 @@
 
                     var level = 0;
 
+                    var deaths = -1;
+
                     var rectRect = function(x1, y1, w1, h1, x2, y2, w2, h2){ // checks to see if two rectangles are contacting
                         return(x1 + w1 > x2 && y1 + h1 > y2 && x1 < x2 + w2 && y1 < y2 + h2);
                     };
@@ -389,6 +391,11 @@
                             'BBBBBBBBBBBBBBBBBBBBB',
                         ],
                         [
+                            'BP',
+                            'B    ?                          @',
+                            'BBBBBBBBBBBBB      BBBBB      BBBB',
+                        ],
+                        [
                             '',
                             ' P',
                             ' ',
@@ -413,10 +420,18 @@
                             'B  ?      ?  jB',
                             'BBBBBBBBBBBBBBB',
                         ],
+                        [
+                            '   ggggggggggggggg',
+                            '   ggggggggggggggg',
+                            '   gggggggPggggggg',
+                            '@  ggggggg?ggggggg',
+                            'BBBBBBBBBBBBBBBBBBBB',
+                        ],
                     ]
 
                     var drawLevel = function(){
                         blocks = [];
+                        deaths ++;
                         player.health = 100;
                         player.energy = 100;
                         playerFill1 = 255;
@@ -472,6 +487,11 @@
                         rect(0, 0, 400, 400);//Same thing, just green for gas
                         owfill -= 8;//constantly getting it to return to normal
                         hurtfill -= 8;//Same thing
+                        if(deaths > 15){
+                            deaths = -1;
+                            level = 0;
+                            drawLevel();
+                        }
                         if(player.energy < 100 && player.energy > 1 && isDashing === false){
                             player.energy += 0.2;
                         }//Passive energy income
@@ -516,7 +536,7 @@
                                         }
                                     break;
                                     case 'gas':
-                                        owfill = 95;
+                                        owfill = 50;
                                         player.health -= 1.5;
                                     break;
                                     case 'lava':
@@ -538,9 +558,12 @@
                                                 text("Avoid stuff that looks not fun\n(aka everything in this ghastly place)", -50, -5);
                                             break;
                                             case 2:
-                                                text("If you\'re wondering how on earth \nyou ended up here, DON\'T. All \nwill be revealed in good time. \n\nOh, and Shift is dash I suppose...\nJust don\'t dash too much", -45, 0);
+                                                text("If you die too many times, you go back to the start", -30, 0);
                                             break;
                                             case 3:
+                                                text("If you\'re wondering how on earth \nyou ended up here, DON\'T. All \nwill be revealed in good time. \n\nOh, and Shift is dash I suppose...\nJust don\'t dash too much", -45, 0);
+                                            break;
+                                            case 4:
                                                 if(player.x < 120){
                                                     text("Did you overexert yourself? Ha! Ha!", 20, 80);
                                                 } else if(player.x > 120 && player.x < 300){
@@ -586,7 +609,8 @@
                         fill(hurtfill1, hurtfill2, 0);//Showing health AND health status with color!
                         text(player.health, 50, 10);
                         fill(0, 0, 0);
-                        text("Energy: ", 10, 30);
+                        text("Deaths: " + deaths, 10, 22);
+                        text("Energy: ", 10, 33);
                         fill(255, 0, 0);
                         rect(5, 40, 50, 4);
                         fill(0, 255, 0);
