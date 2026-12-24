@@ -50,11 +50,12 @@
                         }
                     };
                     console.log("Not exposed (clash with browser globals): " + skipped.join(", "));
+
                     //ProcessingJS below: That's my specialty
 
                     var keys = {};
 
-                    var cam = {
+                    var cam = { // this is for the moving camera(Credit: Captain Longtreader of Khan Academy)
                         x : 0,
                         y : 0,
                     }
@@ -67,11 +68,23 @@
 
                     var isDashing = false;
 
-                    var rectRect = function(x1, y1, w1, h1, x2, y2, w2, h2){
+                    var blocks = [];
+                    var fires = [];
+                    var shooterRange = 400;
+                    var fireSpeed = 4;
+                    var fireLife = 70;
+                    var fireCooldown = 3;
+                    var fireSpread = 0.08
+                    var fireDamage = 3;
+                    var fireReaction = 60
+
+                    var level = 0;
+
+                    var rectRect = function(x1, y1, w1, h1, x2, y2, w2, h2){ // checks to see if two rectangles are contacting
                         return(x1 + w1 > x2 && y1 + h1 > y2 && x1 < x2 + w2 && y1 < y2 + h2);
                     };
 
-                    var player = function(x, y){
+                    var player = function(x, y){ //everything about the player
                         this.x = x;
                         this.y = y;
                         this.w = 20;
@@ -100,7 +113,7 @@
                         fill(0, 255, 0);
                         rect(this.x, this.y-5, this.health/5, 3);
                     };
-                    player.prototype.move = function(){
+                    player.prototype.move = function(){ // movement!
                         this.px = this.x;
                         this.py = this.y;
                         this.y += this.yv;
@@ -109,7 +122,7 @@
                         this.xv = 0;
 
                         if(keys[LEFT]){
-                            console.log('Left!!');
+                            console.log('Left!!'); // makes sure that the key is registering
                             if(keys[SHIFT] && this.energy > 0){
                                 this.xv = -5;
                                 this.energy -= 0.5;
@@ -142,7 +155,7 @@
                             this.canJump = false;
                         }
                     }
-                    player.prototype.collide = function(obj){
+                    player.prototype.collide = function(obj){ // checks collision and modifies movement variables about the player
                         if(obj.checkColl(this)){
                             if(this.py <= obj.y - this.h){
                                 this.y = obj.y - this.h;
@@ -159,9 +172,9 @@
                             }
                             else if(this.py >= obj.y + obj.h){
                                 this.y = obj.y + obj.h;
-                                this.yv = -this.yv;
+                                this.yv = 0;
                             }
-                            else {
+                            else { // if by a fluke the player finds himself inside a block this will force him out the shortest way
                                 var ox = Math.min(this.x + this.w, obj.x + obj.w) - Math.max(this.x, obj.x);
                                 var oy = Math.min(this.y + this.h, obj.y + obj.h) - Math.max(this.y, obj.y);
                                 if(oy <= ox){
@@ -187,17 +200,7 @@
                         }
                     }
                     
-                    var player = new player(200, 200);
-
-                    var blocks = [];
-                    var fires = [];
-                    var shooterRange = 400;
-                    var fireSpeed = 4;
-                    var fireLife = 70;
-                    var fireCooldown = 3;
-                    var fireSpread = 0.08
-                    var fireDamage = 3;
-                    var fireReaction = 60
+                    var player = new player(200, 200);//Player declaration
                     
                     var blocksFire = function(type){
                         return type === 'block' || type === 'brick' || type === 'lava' || type === 'gas' || type === 'spike';
@@ -222,7 +225,7 @@
                     Block.prototype.display = function(){
                         switch(this.type){
                             case 'portal': 
-                                fill(187, 0, 255);
+                                fill(56, 0, 255);
                                 ellipse(this.x+10, this.y+10, this.w, this.h);
                             break;
                             case 'spike':
@@ -365,13 +368,16 @@
                         }
                         
                     }
-
-                    var level = 0;
                     
                     var levels = [
                         [
-                            '....P.....',
-                            'bbbbbbbbbb',
+                            'BBBBBBBBB',
+                            'B       B',
+                            'B       B',
+                            'B       B',
+                            'B       B',
+                            'B   P   B',
+                            'BBBBBBBBB',
                         ],
                     ]
 
