@@ -78,10 +78,12 @@
                     var fireDamage = 3;
                     var fireReaction = 60;
 
+                    var deathtext = 0;
+
                     var playerFill1 = 255;
                     var playerFill2 = 0;
 
-                    var level = 0;
+                    var level = 6;
 
                     var deaths = -1;
 
@@ -245,9 +247,9 @@
                                 noStroke();
                                 fill(90);
                                 rect(this.x, this.y, this.w, this.h);
-                                stroke(255, 120, 0);
+                                stroke(5, 5, 5);
                                 strokeWeight(3);
-                                line(this.x+20, this.y+20, this.x+10+cos(this.aim)*12, this.y+10+sin(this.aim)*12);
+                                line(this.x+10, this.y+10, this.x+10+cos(this.aim)*12, this.y+10+sin(this.aim)*12);
                                 noStroke();
                                 fill(255, 120, 0);
                                 ellipse(this.x+10, this.y+10, 10, 10);
@@ -427,6 +429,18 @@
                             '@  ggggggg?ggggggg',
                             'BBBBBBBBBBBBBBBBBBBB',
                         ],
+                        [
+                            'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+                            'B     B S    S    S         @B',
+                            'B     B                      B',
+                            'B     B                      B',
+                            'B                            B',
+                            'B                            B',
+                            'B  P  B                      B',
+                            'B     B                      B',
+                            'B  ?  B S    S    S         jB',
+                            'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+                        ],
                     ]
 
                     var drawLevel = function(){
@@ -569,6 +583,10 @@
                                                 } else if(player.x > 120 && player.x < 300){
                                                     text("Hm, that\'s too high to jump, \nwonder how you'd get up there...", 100, 80);
                                                 }
+                                            break;
+                                            case 6:
+                                                text("As your personal safety \nexpert, I recommend that you-\nRUN!!!!!!", 20, 100);
+                                            break;
                                         };
                                     break;
                                     case 'tramp':
@@ -599,7 +617,7 @@
                         }
                         if(hits > 0){
                             hurtfill = 60;
-                            player.health -= hits * FIRE_DAMAGE;   // your existing health<1 check handles death
+                            player.health -= hits * fireDamage;   // your existing health<1 check handles death
                         }
                         popMatrix();
                         fill(100, 100, 100);
@@ -615,6 +633,7 @@
                         rect(5, 40, 50, 4);
                         fill(0, 255, 0);
                         rect(5, 40, player.energy/2, 4);
+
                     };
                     keyPressed = function(){
                         keys[keyCode] = true;
