@@ -76,9 +76,12 @@
                     var fireCooldown = 3;
                     var fireSpread = 0.08
                     var fireDamage = 3;
-                    var fireReaction = 60
+                    var fireReaction = 60;
 
-                    var level = 2;
+                    var playerFill1 = 255;
+                    var playerFill2 = 0;
+
+                    var level = 0;
 
                     var rectRect = function(x1, y1, w1, h1, x2, y2, w2, h2){ // checks to see if two rectangles are contacting
                         return(x1 + w1 > x2 && y1 + h1 > y2 && x1 < x2 + w2 && y1 < y2 + h2);
@@ -102,7 +105,7 @@
                         this.energy = 100;
                     };
                     player.prototype.draw = function(){
-                        fill(0, 0, 255);
+                        fill(playerFill2, 0, playerFill1);
                         noStroke();
                         rect(this.x, this.y, this.w, this.h);
                         fill(0);
@@ -387,10 +390,10 @@
                         ],
                         [
                             '',
-                            'P',
-                            '',
-                            '',
-                            '?                                     @',
+                            ' P',
+                            ' ',
+                            ' ',
+                            'B?                                     @',
                             'BBBB        BBBB        BBBB        BBBB',
                             '   B        B  B        B  B        B',
                             '   BllllllllB  BllllllllB  BllllllllB',
@@ -405,6 +408,8 @@
                         blocks = [];
                         player.health = 100;
                         player.energy = 100;
+                        playerFill1 = 255;
+                        playerFill2 = 0;
                         for(var i = 0; i < levels[level].length; i++){
                             for(var j = 0; j < levels[level][i].length; j++){
                                 switch(levels[level][i][j]){
@@ -459,6 +464,11 @@
                         if(player.energy < 100 && player.energy > 1 && isDashing === false){
                             player.energy += 0.2;
                         }//Passive energy income
+                        else if(player.energy < 1){
+                            player.health --;
+                            playerFill1 -= 3;
+                            playerFill2 += 3;
+                        }
                         if(player.health > 75){
                             hurtfill2 = 255;
                             hurtfill1 = 0;
