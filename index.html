@@ -66,7 +66,7 @@
                     var hurtfill1 = 255;
                     var hurtfill2 = 0;
 
-                    var isDashing = false;
+                    var isDashing = false; //This is to clear up some thorny "energy" problems
 
                     var blocks = [];
                     var fires = [];
@@ -74,18 +74,18 @@
                     var fireSpeed = 4;
                     var fireLife = 70;
                     var fireCooldown = 3;
-                    var fireSpread = 0.08
+                    var fireSpread = 0.08;
                     var fireDamage = 3;
                     var fireReaction = 60;
 
-                    var deathtext = 0;
+                    var deathtext = 0; //This was a potential. I'm probably gonna expand on it, but for now, this is what it is.
 
-                    var playerFill1 = 255;
+                    var playerFill1 = 255; //These two "playerFill" variables control how the player changes color if he overexerts himself. I'm still working on the backstory
                     var playerFill2 = 0;
 
                     var level = 0;
 
-                    var deaths = -1;
+                    var deaths = -1; //The reason it's -1 is because every time the drawLevel(); function is called, it increases then number of deaths by 1. It's weird. There are other ways, but this is how I chose to do it
 
                     var rectRect = function(x1, y1, w1, h1, x2, y2, w2, h2){ // checks to see if two rectangles are contacting
                         return(x1 + w1 > x2 && y1 + h1 > y2 && x1 < x2 + w2 && y1 < y2 + h2);
@@ -377,7 +377,7 @@
                         
                     }
                     
-                    var levels = [ //building levels, bitmap style! Love that~ (Credit to Liam K of Khan Academy- he made all of this possible with his platformer tutorial)
+                    var levels = [ //building levels, bitmap style! Love that~ (Credit to Liam K of Khan Academy- he made all of this possible with his platformer tutorial). Build your own levels! P sets the player there, B is brick, b is block, ? is sign, S is flamethrower, ^ is spike, j is trampoline, and @ is portal. Have fun!
                         [
                             'BBBBBBBBBBBBBBBBBBBBBB',
                             'B                    B',
@@ -386,17 +386,17 @@
                             'B                    B',
                             'B   ?              @ B',
                             'BBBBBBBBBBBBBBBBBBBBBB',
-                        ],
+                        ],//Level 0(according to program)
                         [
                             'P',
                             '?       ^^^       @',
                             'BBBBBBBBBBBBBBBBBBBBB',
-                        ],
+                        ],//Level 1
                         [
                             'BP',
                             'B    ?                          @',
                             'BBBBBBBBBBBBB      BBBBB      BBBB',
-                        ],
+                        ],//Level 2
                         [
                             '',
                             ' P',
@@ -410,7 +410,7 @@
                             '   BllllllllB  BllllllllB  BllllllllB',
                             '   BllllllllB  BllllllllB  BllllllllB',
                             '   BBBBBBBBBB  BBBBBBBBBB  BBBBBBBBBB',
-                        ],
+                        ],//Level 3
                         [
                             '                ^^  @',
                             '              BBBBBBBB',
@@ -421,14 +421,14 @@
                             'B             B',
                             'B  ?      ?  jB',
                             'BBBBBBBBBBBBBBB',
-                        ],
+                        ],//Level 4
                         [
                             '   ggggggggggggggg',
                             '   ggggggggggggggg',
                             '   gggggggPggggggg',
                             '@  ggggggg?ggggggg',
                             'BBBBBBBBBBBBBBBBBBBB',
-                        ],
+                        ],//Level 5
                         [
                             'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
                             'B     B S    S    S         @B',
@@ -440,7 +440,7 @@
                             'B     B                      B',
                             'B  ?  B S    S    S         jB',
                             'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
-                        ],
+                        ],//Level 6
                         [
                             'BBBBBBBBBBBBBBBB',
                             'B              B',
@@ -451,7 +451,7 @@
                             'B              B',
                             'B      ?       B',
                             'BBBBBBBBBBBBBBBB',
-                        ],
+                        ],//Level 7
                     ]
 
                     var drawLevel = function(){
