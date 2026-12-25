@@ -83,7 +83,7 @@
                     var playerFill1 = 255;
                     var playerFill2 = 0;
 
-                    var level = 6;
+                    var level = 7;
 
                     var deaths = -1;
 
@@ -441,6 +441,17 @@
                             'B  ?  B S    S    S         jB',
                             'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
                         ],
+                        [
+                            'BBBBBBBBBBBBBBBB',
+                            'B              B',
+                            'B              B',
+                            'B              B',
+                            'B      P       B',
+                            'B              B',
+                            'B              B',
+                            'B      ?       B',
+                            'BBBBBBBBBBBBBBBB',
+                        ],
                     ]
 
                     var drawLevel = function(){
@@ -587,6 +598,8 @@
                                             case 6:
                                                 text("As your personal safety \nexpert, I recommend that you-\nRUN!!!!!!", 20, 100);
                                             break;
+                                            case 7:
+                                                text("Hope you enjoyed that demo! \nContact me if you find any glitches! \nMore coming soon! Count on it!", 70, 100);
                                         };
                                     break;
                                     case 'tramp':
