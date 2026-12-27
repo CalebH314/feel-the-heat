@@ -3,12 +3,45 @@
     <head>
         <title>Feel the Heat</title>
         <style>
-            body { margin:0; background:#222; display:flex; justify-content:center; align-items:center; height:100vh; }
-            canvas { background:#fff; }
+            body { 
+                margin:0; 
+                background:#ffffff; 
+                display:flex; 
+                flex-direction: column;
+                padding: 24px 16px;
+                box-sizing: border-box;
+                align-items:center; 
+                height:100vh; 
+            }
+            canvas { 
+                background:#fff; 
+            }
         </style>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/processing.js/1.6.6/processing.min.js"></script>
     </head>
     <body>
+        <h1>FEEL THE HEAT</h1>
+        <p>Welcome to Feel the Heat! In this FIREY 2D platformer, you are just another poor sap trapped in a world of fire. Try to die as few times as possible as you look for the Golden Escape portal!</p>
+        <br>
+        <h2>GAMEPLAY</h2>
+        <p>Use the Arrow keys to navigate around deadly obstacles, use the shift key to dash as long as you have energy, but beware! Use up all your energy, and you slowly and painfully burn up and die! Not a fun way to go. Signs will give you either snarky remarks or helpful tips, doesn't really matter which. Some things to avoid: Lava. Red-hot spikes. Gas. Flames thrown from flamethrowers. More to come!</p>
+        <h3>STATUS</h3>
+        <p>I'm still working on this game, so here is a demo. Enjoy!</p>
+        <h4>TO-DO:</h4>
+        <ul>
+            <li>Add a backstory</li>
+            <li>Add more blocks(which means more ways for you to die mwah hah hah hah hah)</li>
+            <li>Add a more clearly defined goal for the player: Treasure? Escape? Destroy evil castle?</li>
+            <li>Improve graphics</li>
+            <li>Add a title screen</li>
+            <li>Add a victory screen</li>
+            <li>Add a FAILURE screen</li>
+            <li>Add a special feature(not sure what that is yet. Gravity changes? Superpowers? Water to protect from all things fire?)</li>
+        </ul>
+        <br>
+        <p>Contact me at calebshhan@gmail.com for glitches, suggestions, or just want to talk! For now, enjoy the demo of Feel the Heat! Also think I should improve the name, but not sure. Contact me for that too!</p>
+        <br>
+        <p>P. S. If the arrow keys don't work, click on the game canvas. That should work</p>
         <canvas id="game" width="400" height="400" tabindex="0"></canvas>
         <script>
             window.addEventListener("load", function(){
@@ -232,12 +265,20 @@
                     Block.prototype.display = function(){
                         switch(this.type){
                             case 'portal': 
-                                fill(56, 0, 255);
+                                fill(255, 215, 0);
                                 ellipse(this.x+10, this.y+10, this.w, this.h);
+                                fill(255, 255, 255);
+                                for(var i = 0; i < 8; i++){
+                                    ellipse(random(this.x+1.5, this.x+18.5), random(this.y+1.5, this.y+18.5), 1.5, 1.5);
+                                }
                             break;
                             case 'spike':
                                 fill(0);
                                 triangle(this.x, this.y+20, this.x+20, this.y+20, this.x+10, this.y);
+                                for(var i = 0; i < 10; i++){
+                                    fill(255, 0, 0, 30);
+                                    triangle(this.x+10-i, this.y+2*i, this.x+10, this.y, this.x+10+i, this.y+2*i);
+                                }
                             break;
                             case 'gas':
                                 fill(0, 255, 0, 50);
