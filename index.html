@@ -22,7 +22,6 @@
     <body>
         <h1>FEEL THE HEAT</h1>
         <p>Welcome to Feel the Heat! In this FIREY 2D platformer, you are just another poor sap trapped in a world of fire. Try to die as few times as possible as you look for the Golden Escape portal!</p>
-        <br>
         <h2>GAMEPLAY</h2>
         <p>Use the Arrow keys to navigate around deadly obstacles, use the shift key to dash as long as you have energy, but beware! Use up all your energy, and you slowly and painfully burn up and die! Not a fun way to go. Signs will give you either snarky remarks or helpful tips, doesn't really matter which. Some things to avoid: Lava. Red-hot spikes. Gas. Flames thrown from flamethrowers. More to come!</p>
         <h3>STATUS</h3>
@@ -110,13 +109,19 @@
                     var fireSpread = 0.08;
                     var fireDamage = 3;
                     var fireReaction = 60;
+                                        
+                    var rockets = [];
+                    var rocketRange = 1000;
+                    var rocketSpeed = 5;
+                    var rocketDelay = 120;
+                    var rocketDamage = 30;
 
                     var deathtext = 0; //This was a potential. I'm probably gonna expand on it, but for now, this is what it is.
 
                     var playerFill1 = 255; //These two "playerFill" variables control how the player changes color if he overexerts himself. I'm still working on the backstory
                     var playerFill2 = 0;
 
-                    var level = 0;
+                    var level = 7;
 
                     var deaths = -1; //The reason it's -1 is because every time the drawLevel(); function is called, it increases then number of deaths by 1. It's weird. There are other ways, but this is how I chose to do it
 
@@ -333,12 +338,24 @@
                                 rect(this.x+10, this.y+15, 10, 5);
                             break;
                             case 'tramp':
+                                noStroke();
                                 fill(200, 0, 100);
                                 arc(this.x+10,this.y+20, 20, 20, 180, 360);
+                                fill(255, 0, 0, 30);
+                                rect(this.x, this.y, this.w, this.h);
                             break;
                             case 'block': 
                                 fill(50, 50, 50);
                                 rect(this.x, this.y, this.w, this.h);
+                            break;
+                            case 'launcher':
+                                noStroke();
+                                fill(200, 80, 40);
+                                rect(this.x, this.y, this.w, this.h);
+                                stroke(20);
+                                strokeWeight(6);
+                                line(this.x+10, this.y+10, this.x+10+cos(this.aim)*14, this.y+10+sin(this.aim)*14);
+                                noStroke();
                             break;
                         }
                     }
@@ -417,11 +434,58 @@
                         }
                         
                     }
-                    
+
+                    var rocket = function(x, y, angle){
+                        this.x = x;
+                        this.y = y;
+                        this.angle = angle;
+                        this.xv = cos(angle) * rocketSpeed;
+                        this.yv = sin(angle) * rocketSpeed;
+                        this.life = ceil(rocketRange / rocketSpeed);
+                        this.dead = false;
+                        this.hitPlayer = false;
+                    };
+                    rocket.prototype.update = function(){
+                        this.x += this.xv;
+                        this.y += this.yv;
+                        this.life--;
+                        if(rectRect(this.x-4, this.y-4, 8, 8, player.x, player.y, player.w, player.h)){
+                            this.dead = true;
+                            this.hitPlayer = true;
+                        }
+                        else if(this.life <= 0 || pointBlocked(this.x, this.y)){
+                            this.dead = true;
+                        }
+                    };
+                    rocket.prototype.display = function(){
+                        pushMatrix();
+                        translate(this.x, this.y);
+                        rotate(this.angle);
+                        noStroke();
+                        fill(255, 0, 0);
+                        triangle(-6, -3, -6, 3, -13, 0);
+                        fill(100);
+                        rect(-6, -3, 10, 6);
+                        fill(100);
+                        triangle(4, -3, 4, 3, 10, 0);
+                        popMatrix();
+                    }
+
+                    var updateLauncher = function(b){
+                        var cx = b.x + 10, cy = b.y + 10;
+                        var px = player.x + player.w/2, py = player.y + player.h / 2;
+                        b.cooldown --;
+                        b.aim = atan2(py - cy, px - cx);
+                        if(b.cooldown <= 0 && dist(cx, cy, px, py) <= rocketRange && hasLineOfSight(cx, cy, px, py)){
+                            rockets.push(new rocket(cx, cy, b.aim));
+                            b.cooldown = rocketDelay;
+                        }
+                    }
+
                     var levels = [ //building levels, bitmap style! Love that~ (Credit to Liam K of Khan Academy- he made all of this possible with his platformer tutorial). Build your own levels! P sets the player there, B is brick, b is block, ? is sign, S is flamethrower, ^ is spike, j is trampoline, and @ is portal. Have fun!
                         [
                             'BBBBBBBBBBBBBBBBBBBBBB',
-                            'B                    B',
+                            'B                   RB',
                             'B   P                B',
                             'B                    B',
                             'B                    B',
@@ -483,20 +547,38 @@
                             'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
                         ],//Level 6
                         [
-                            'BBBBBBBBBBBBBBBB',
-                            'B              B',
-                            'B              B',
-                            'B              B',
-                            'B      P       B',
-                            'B              B',
-                            'B              B',
-                            'B      ?       B',
-                            'BBBBBBBBBBBBBBBB',
+                            'B  BBB',
+                            'B    B',
+                            'B    B',
+                            'B    B     R    S     R     @',
+                            'Bj   BBBBBBBBBBBBBBBBBBBBBBBB',
+                            'BBB  B                      B',
+                            'B    B                      B',
+                            'B    B                      B',
+                            'B   jB                     B',
+                            'B  BBB                      B',
+                            'B    B                      B',
+                            'B    B                      B',
+                            'B                           B',
+                            'Bj       P                 RB',
+                            'BBBBBB                      B',
+                            '     B   ?                R B',
+                            '     BBBBBBBBBBBBBBBBBBBBBBBB',
                         ],//Level 7
+                        [
+                            'BBBBBBBBBB',
+                            'B        B',
+                            'B        B',
+                            'B        B',
+                            'B    P   B',
+                            'B    ?   B',
+                            'BBBBBBBBBB',
+                        ],//level 8
                     ]
 
                     var drawLevel = function(){
                         blocks = [];
+                        rockets = [];
                         deaths ++;
                         player.health = 100;
                         player.energy = 100;
@@ -535,6 +617,9 @@
                                     break;
                                     case 'S':
                                         blocks.push(new Block(j*20, i*20, 'flamethrower'));
+                                    break;
+                                    case 'R':
+                                        blocks.push(new Block(j*20, i*20, 'launcher'));
                                     break;
                                 }
                             }
@@ -586,7 +671,10 @@
                             if(blocks[i].type === 'flamethrower'){
                                 updateShooter(blocks[i]);
                             }
-                            if(blocks[i].type === 'block' || blocks[i].type === 'brick' || blocks[i].type === 'salt' || blocks[i].type === 'flamethrower'){
+                            if(blocks[i].type === 'launcher'){
+                                updateLauncher(blocks[i]);
+                            }
+                            if(blocks[i].type === 'block' || blocks[i].type === 'brick' || blocks[i].type === 'launcher' || blocks[i].type === 'flamethrower'){
                                 player.collide(blocks[i]);
                             }
                             if(blocks[i].checkColl(player)){
@@ -643,7 +731,10 @@
                                                 text("As your personal safety \nexpert, I recommend that you-\nRUN!!!!!!", 20, 100);
                                             break;
                                             case 7:
-                                                text("Hope you enjoyed that demo! \nContact me if you find any glitches! \nMore coming soon! Count on it!", 70, 100);
+                                                text("This is the hardest level. You\'ve \ngot rocket cannons. Look out.", 120, 270);
+                                            break;
+                                            case 8:
+                                                text("Hope you enjoyed that demo! \nContact me if you find any \nglitches! More coming soon! \nCount on it!", 20, 30);
                                         };
                                     break;
                                     case 'tramp':
@@ -675,6 +766,19 @@
                         if(hits > 0){
                             hurtfill = 60;
                             player.health -= hits * fireDamage;   // your existing health<1 check handles death
+                        }
+                        for(var r = rockets.length - 1; r >= 0; r--){
+                            rockets[r].update();
+                            if(rockets[r].hitPlayer){
+                                hurtfill = 150;
+                                player.health -= rocketDamage;
+                            }
+                            if(rockets[r].dead){
+                                rockets.splice(r, 1);
+                            }
+                            else{
+                                rockets[r].display();
+                            }
                         }
                         popMatrix();
                         fill(100, 100, 100);
