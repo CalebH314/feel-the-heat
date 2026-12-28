@@ -85,6 +85,8 @@
 
                     //ProcessingJS below: That's my specialty
 
+                    //MOUNTAIN OF VARIABLES! HOLD ON TO YOUR HATS!!
+
                     var keys = {};
 
                     var cam = { // this is for the moving camera(Credit: Captain Longtreader of Khan Academy)
@@ -97,10 +99,13 @@
 
                     var hurtfill1 = 255;
                     var hurtfill2 = 0;
-
+                    
+                    //Powerup Variables!
                     var STRONG = false;
+                    var VOID = false;
 
                     var isDashing = false; //This is to clear up some thorny "energy" problems
+                    var canDash = true; //Helps with some powerup issues
 
                     var blocks = [];
                     var fires = [];
@@ -160,6 +165,9 @@
                             FILL = color(200 - sin(millis()/100) * 55, 200 + cos(millis()/100) * 55, 200 + sin(millis()/100) * 55, 150);
                             CanBeOverexerted = false;
                         }
+                        else if(VOID){
+                            FILL = color(random(0, 30), random(0, 30), random(0, 30));
+                        }
                         else {
                             FILL = color(playerFill2, 0, playerFill1);
                         }
@@ -183,7 +191,7 @@
 
                         if(keys[LEFT]){
                             console.log('Left!!'); // makes sure that the key is registering
-                            if(keys[SHIFT] && this.energy > 0){
+                            if(keys[SHIFT] && this.energy > 0 && canDash){
                                 this.xv = -5;
                                 if(!STRONG){
                                     this.energy -= 0.5;
@@ -206,7 +214,7 @@
 
                         if(keys[RIGHT]){
                             console.log('Right!!');
-                            if(keys[SHIFT] && this.energy > 0){
+                            if(keys[SHIFT] && this.energy > 0 && canDash){
                                 this.xv = 5;
                                 if(!STRONG){
                                     this.energy -= 0.5;
@@ -395,6 +403,14 @@
                                 strokeWeight(6);
                                 line(this.x+10, this.y+10, this.x+10+cos(this.aim)*14, this.y+10+sin(this.aim)*14);
                                 noStroke();
+                            break;
+                            case 'void':
+                                stroke(0);
+                                fill(255, 255, 255, random(0, 50));
+                                rect(this.x, this.y, this.w, this.h);
+                                noStroke();
+                                fill(0);
+                                ellipse(this.x+10, this.y+10, 3, 3);
                             break;
                         }
                     }
@@ -620,7 +636,7 @@
                             '             B',
                             '   P         B                       ggggg',
                             '             B                       ggggg',
-                            '   ?      x  B  ^^^^^       lllll    ggggg         R S S R                  @',
+                            '   ?    v x  B  ^^^^^       lllll    ggggg         R S S R                  @',
                             'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB         BBBBB',
                         ],//level 9
                     ]
@@ -631,6 +647,8 @@
                         rocketDamage = 30;
                         fireDamage = 3;
                         player.jumpPower = -7;
+                        canDash = true;
+                        VOID = false;
                         STRONG = false;
                         deaths ++;
                         player.health = 100;
@@ -671,6 +689,9 @@
                                     case 'b':
                                         blocks.push(new Block(j*20, i*20, 'block'));
                                     break;
+                                    case 'v':
+                                        blocks.push(new Block(j*20, i*20, 'void'));
+                                    break;
                                     case 'S':
                                         blocks.push(new Block(j*20, i*20, 'flamethrower'));
                                     break;
@@ -699,6 +720,13 @@
                             fireDamage = 1;
                             rocketDamage = 5;
                         }
+                        if(VOID){
+                            canDash = false;
+                            player.grav = 0.13;
+                            fireDamage = 0;
+                            rocketDamage = 0;
+                        }
+                        
                         if(deaths > 15){
                             deaths = -1;
                             level = 0;
@@ -735,15 +763,15 @@
                             if(blocks[i].type === 'launcher'){
                                 updateLauncher(blocks[i]);
                             }
-                            if(blocks[i].type === 'block' || blocks[i].type === 'brick' || blocks[i].type === 'launcher' || blocks[i].type === 'flamethrower'){
+                            if((blocks[i].type === 'block' && !VOID)|| blocks[i].type === 'brick' || (blocks[i].type === 'launcher' && !VOID)|| (blocks[i].type === 'flamethrower' && !VOID)){
                                 player.collide(blocks[i]);
                             }
                             if(blocks[i].checkColl(player)){
                                 switch(blocks[i].type){
                                     case 'portal':
+                                        deaths --;
                                         if(level < levels.length-1){
                                             level ++;
-                                            deaths --;
                                             drawLevel();
                                         }
                                         else{
@@ -752,22 +780,32 @@
                                         }
                                     break;
                                     case 'box': 
-                                        blocks[i].x = -100000;
-                                        STRONG = true;
+                                        if(!VOID){
+                                            blocks[i].x = -100000;
+                                            STRONG = true;
+                                        }
                                     break;
                                     case 'gas':
                                         owfill = 50;
                                         if(STRONG){
                                             player.health -= 1.75
                                         }
+                                        else if(VOID){
+                                            player.health = player.health;
+                                        }
                                         else {
                                             player.health --;
                                         }
                                     break;
                                     case 'lava':
-                                        hurtfill = 150;
+                                        if(!VOID){
+                                            hurtfill = 150;
+                                        }
                                         if(STRONG){
                                             player.health --;
+                                        }
+                                        else if(VOID){
+                                            player.health = player.health;
                                         }
                                         else{
                                             player.health -= 4;
@@ -775,56 +813,66 @@
                                     break;
                                     case 'spike':
                                         hurtfill = 150;
-                                        if(!STRONG){
-                                            player.health -= 5;
-                                        }
-                                        else{
+                                        if(STRONG || VOID){
                                             player.health = player.health;
                                         }
-                                        player.yv = -7;
-                                        player.canJump = false;
+                                        else {
+                                            player.health -= 5;
+                                        }
+                                        if(!VOID){
+                                            player.yv = player.jumpPower;
+                                            player.canJump = false;
+                                        }
                                     break;
                                     case 'sign':
-                                        switch(level){
-                                            case 0:
+                                        if(!VOID){
+                                            switch(level){
+                                                case 0:
                                                 text("Bad morning. Or at least not a \ngood one. Get to that portal. \nArrow keys to move.", 45, 65);
                                             break;
-                                            case 1:
+                                                case 1:
                                                 text("Avoid stuff that looks not fun\n(aka everything in this ghastly place)", -50, -5);
                                             break;
-                                            case 2:
+                                                case 2:
                                                 text("If you die too many times, you go back to the start", -30, 0);
                                             break;
-                                            case 3:
+                                                case 3:
                                                 text("If you\'re wondering how on earth \nyou ended up here, DON\'T. All \nwill be revealed in good time. \n\nOh, and Shift is dash I suppose...\nJust don\'t dash too much", -45, 0);
                                             break;
-                                            case 4:
+                                                case 4:
                                                 if(player.x < 120){
                                                     text("Did you overexert yourself? Ha! Ha!", 20, 80);
                                                 } else if(player.x > 120 && player.x < 300){
                                                     text("Hm, that\'s too high to jump, \nwonder how you'd get up there...", 100, 80);
                                                 }
                                             break;
-                                            case 5: 
+                                                case 5: 
                                                 text("Heads up kid. This gas is nasty.", 130, 35);
                                             break;
-                                            case 6:
+                                                case 6:
                                                 text("As your personal safety \nexpert, I recommend that you-\nRUN!!!!!!", 20, 100);
                                             break;
-                                            case 7:
+                                                case 7:
                                                 text("This is the hardest level. You\'ve \ngot rocket cannons. Look out.", 120, 270);
                                             break;
-                                            case 8:
-                                                text("Now introducing the \nworld of Powerups!", 30, 60);
+                                                case 8:
+                                                text("Now introducing the \nworld of Powerups!", 30, 100);
                                             break;
-                                            case 9:
+                                                case 9:
                                                 text("This one is the Ghost. It enhances \nall movement, and you cannot lose \nenergy. It takes away all spike damage, \nand reduces all other damage, except for gas, \nwhich does MORE damage. This powerup \ndoes not, however, prevent fall deaths.\nGive it a try.\n\n                                                    =>", -30, -20);
                                             break;
-                                        };
+                                            };
+                                        }
                                     break;
                                     case 'tramp':
-                                        player.yv = -11;
-                                        player.canJump = false;
+                                        if(!VOID){
+                                            player.yv = -11;
+                                            player.canJump = false;
+                                        }
+                                    break;
+                                    case 'void':
+                                        blocks[i].x = -100000;
+                                        VOID = true;
                                     break;
                                 }
                             }
