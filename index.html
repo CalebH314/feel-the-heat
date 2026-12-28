@@ -123,7 +123,7 @@
                     var playerFill1 = 255; //These two "playerFill" variables control how the player changes color if he overexerts himself. I'm still working on the backstory
                     var playerFill2 = 0;
 
-                    var level = 0;
+                    var level = 9;
 
                     var FILL;
 
@@ -185,11 +185,18 @@
                             console.log('Left!!'); // makes sure that the key is registering
                             if(keys[SHIFT] && this.energy > 0){
                                 this.xv = -5;
-                                this.energy -= 0.5;
+                                if(!STRONG){
+                                    this.energy -= 0.5;
+                                }
                                 isDashing = true;
                             }
                             else {
-                                this.xv -= 3;
+                                if(STRONG){
+                                    this.xv -= 4
+                                }
+                                else {
+                                    this.xv -= 3;
+                                }
                                 isDashing = false;
                             }
                         }
@@ -201,11 +208,18 @@
                             console.log('Right!!');
                             if(keys[SHIFT] && this.energy > 0){
                                 this.xv = 5;
-                                this.energy -= 0.5;
+                                if(!STRONG){
+                                    this.energy -= 0.5;
+                                }
                                 isDashing = true;
                             }
                             else {
-                                this.xv = 3;
+                                if(STRONG){
+                                    this.xv = 4;
+                                }
+                                else {
+                                    this.xv = 3;
+                                }
                                 isDashing = false;
                             }
                         }
@@ -295,9 +309,10 @@
                             break;
                             case 'box':
                                 noStroke();
+                                fill(0, 0, 0, 255);
                                 text("⭐️", this.x+2, this.y+14);
                                 stroke(0);
-                                fill(255, 255, 255, 50);
+                                fill(255, 255, 255, 10);
                                 rect(this.x, this.y, this.w, this.h);
                             break;
                             case 'spike':
@@ -309,6 +324,7 @@
                                 }
                             break;
                             case 'gas':
+                                noStroke();
                                 fill(0, 255, 0, 50);
                                 rect(this.x, this.y, this.w, this.h);
                             break;
@@ -507,9 +523,9 @@
 
                     var levels = [ //building levels, bitmap style! Love that~ (Credit to Liam K of Khan Academy- he made all of this possible with his platformer tutorial). Build your own levels! P sets the player there, B is brick, b is block, ? is sign, S is flamethrower, ^ is spike, j is trampoline, and @ is portal. Have fun!
                         [
-                            'BBBBBBBBB      BBBBBBB',
+                            'BBBBBBBBBBBBBBBBBBBBBB',
                             'B                    B',
-                            'B   P       x        B',
+                            'B   P                B',
                             'B                    B',
                             'B                    B',
                             'B   ?              @ B',
@@ -517,7 +533,7 @@
                         ],//Level 0(according to program)
                         [
                             'P',
-                            '?  x    ^^^       @',
+                            '?       ^^^       @',
                             'BBBBBBBBBBBBBBBBBBBBB',
                         ],//Level 1
                         [
@@ -530,7 +546,7 @@
                             ' P',
                             ' ',
                             ' ',
-                            'B?           x                         @',
+                            'B?                                     @',
                             'BBBB        BBBB        BBBB        BBBB',
                             '   B        B  B        B  B        B',
                             '   BllllllllB  BllllllllB  BllllllllB',
@@ -547,14 +563,14 @@
                             'B             B',
                             'B  P          B',
                             'B             B',
-                            'B  ?   x  ?  jB',
+                            'B  ?      ?  jB',
                             'BBBBBBBBBBBBBBB',
                         ],//Level 4
                         [
                             '   ggggggggggggggg',
                             '   ggggggggggggggg',
-                            '   gggggggPggggggg',
-                            '@  ggggggg?ggggggg',
+                            '   gggggg P gggggg',
+                            '@  gggggg ? gggggg',
                             'BBBBBBBBBBBBBBBBBBBB',
                         ],//Level 5
                         [
@@ -563,7 +579,7 @@
                             'B     B                      B',
                             'B     B                      B',
                             'B                            B',
-                            'B     x                      B',
+                            'B                            B',
                             'B  P  B                      B',
                             'B     B                      B',
                             'B  ?  B S    S    S         jB',
@@ -578,25 +594,35 @@
                             'BBB  B                      B',
                             'B    B                      B',
                             'B    B                      B',
-                            'B   jB                     B',
+                            'B   jB                      B',
                             'B  BBB                      B',
                             'B    B                      B',
                             'B    B                      B',
                             'B                           B',
-                            'Bj  x    P                 RB',
+                            'Bj       P                 RB',
                             'BBBBBB                      B',
                             '     B   ?                R B',
                             '     BBBBBBBBBBBBBBBBBBBBBBBB',
                         ],//Level 7
                         [
-                            'BBBBBBBBBB',
-                            'B        B',
-                            'B        B',
-                            'B        B',
-                            'B    P   B',
-                            'B    ?   B',
-                            'BBBBBBBBBB',
+                            'BBBBBBBBBBBBBBBBBBBBBBB',
+                            'B        B@           B',
+                            'B        B            B',
+                            'B        B            B',
+                            'B        B            B',
+                            'B        B    ^^^^    B',
+                            'B  P B   BBBBBBBBBBB BB',
+                            'B  ? B               RB',
+                            'BBBBBBBBBBBBBBBBBBBBBBB',
                         ],//level 8
+                        [
+                            '             B',
+                            '             B',
+                            '   P         B                       ggggg',
+                            '             B                       ggggg',
+                            '   ?      x  B  ^^^^^       lllll    ggggg         R S S R                  @',
+                            'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB         BBBBB',
+                        ],//level 9
                     ]
 
                     var drawLevel = function(){
@@ -669,7 +695,7 @@
                         owfill -= 8;//constantly getting it to return to normal
                         hurtfill -= 8;//Same thing
                         if(STRONG){
-                            player.jumpPower = -9;
+                            player.jumpPower = -8.4;
                             fireDamage = 1;
                             rocketDamage = 5;
                         }
@@ -731,7 +757,12 @@
                                     break;
                                     case 'gas':
                                         owfill = 50;
-                                        player.health -= 1.5;
+                                        if(STRONG){
+                                            player.health -= 1.75
+                                        }
+                                        else {
+                                            player.health --;
+                                        }
                                     break;
                                     case 'lava':
                                         hurtfill = 150;
@@ -784,7 +815,11 @@
                                                 text("This is the hardest level. You\'ve \ngot rocket cannons. Look out.", 120, 270);
                                             break;
                                             case 8:
-                                                text("Hope you enjoyed that demo! \nContact me if you find any \nglitches! More coming soon! \nCount on it!", 20, 30);
+                                                text("Now introducing the \nworld of Powerups!", 30, 60);
+                                            break;
+                                            case 9:
+                                                text("This one is the Ghost. It enhances \nall movement, and you cannot lose \nenergy. It takes away all spike damage, \nand reduces all other damage, except for gas, \nwhich does MORE damage. This powerup \ndoes not, however, prevent fall deaths.\nGive it a try.\n\n                                                    =>", -30, -20);
+                                            break;
                                         };
                                     break;
                                     case 'tramp':
