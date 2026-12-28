@@ -98,6 +98,8 @@
                     var hurtfill1 = 255;
                     var hurtfill2 = 0;
 
+                    var STRONG = false;
+
                     var isDashing = false; //This is to clear up some thorny "energy" problems
 
                     var blocks = [];
@@ -121,9 +123,15 @@
                     var playerFill1 = 255; //These two "playerFill" variables control how the player changes color if he overexerts himself. I'm still working on the backstory
                     var playerFill2 = 0;
 
-                    var level = 7;
+                    var level = 0;
+
+                    var FILL;
+
+                    var CanBeOverexerted = true;
 
                     var deaths = -1; //The reason it's -1 is because every time the drawLevel(); function is called, it increases then number of deaths by 1. It's weird. There are other ways, but this is how I chose to do it
+
+                    var superColor = color(200 - sin(millis()/2) * 55, 200 + cos(millis()/2) * 55, 200 + sin(millis()/2) * 55, 150);
 
                     var rectRect = function(x1, y1, w1, h1, x2, y2, w2, h2){ // checks to see if two rectangles are contacting
                         return(x1 + w1 > x2 && y1 + h1 > y2 && x1 < x2 + w2 && y1 < y2 + h2);
@@ -147,7 +155,14 @@
                         this.energy = 100;
                     };
                     player.prototype.draw = function(){
-                        fill(playerFill2, 0, playerFill1);
+                        fill(FILL);
+                        if(STRONG){
+                            FILL = color(200 - sin(millis()/100) * 55, 200 + cos(millis()/100) * 55, 200 + sin(millis()/100) * 55, 150);
+                            CanBeOverexerted = false;
+                        }
+                        else {
+                            FILL = color(playerFill2, 0, playerFill1);
+                        }
                         noStroke();
                         rect(this.x, this.y, this.w, this.h);
                         fill(0);
@@ -270,12 +285,20 @@
                     Block.prototype.display = function(){
                         switch(this.type){
                             case 'portal': 
+                                noStroke();
                                 fill(255, 215, 0);
                                 ellipse(this.x+10, this.y+10, this.w, this.h);
                                 fill(255, 255, 255);
                                 for(var i = 0; i < 8; i++){
                                     ellipse(random(this.x+1.5, this.x+18.5), random(this.y+1.5, this.y+18.5), 1.5, 1.5);
                                 }
+                            break;
+                            case 'box':
+                                noStroke();
+                                text("⭐️", this.x+2, this.y+14);
+                                stroke(0);
+                                fill(255, 255, 255, 50);
+                                rect(this.x, this.y, this.w, this.h);
                             break;
                             case 'spike':
                                 fill(0);
@@ -484,9 +507,9 @@
 
                     var levels = [ //building levels, bitmap style! Love that~ (Credit to Liam K of Khan Academy- he made all of this possible with his platformer tutorial). Build your own levels! P sets the player there, B is brick, b is block, ? is sign, S is flamethrower, ^ is spike, j is trampoline, and @ is portal. Have fun!
                         [
-                            'BBBBBBBBBBBBBBBBBBBBBB',
-                            'B                   RB',
-                            'B   P                B',
+                            'BBBBBBBBB      BBBBBBB',
+                            'B                    B',
+                            'B   P       x        B',
                             'B                    B',
                             'B                    B',
                             'B   ?              @ B',
@@ -494,7 +517,7 @@
                         ],//Level 0(according to program)
                         [
                             'P',
-                            '?       ^^^       @',
+                            '?  x    ^^^       @',
                             'BBBBBBBBBBBBBBBBBBBBB',
                         ],//Level 1
                         [
@@ -507,7 +530,7 @@
                             ' P',
                             ' ',
                             ' ',
-                            'B?                                     @',
+                            'B?           x                         @',
                             'BBBB        BBBB        BBBB        BBBB',
                             '   B        B  B        B  B        B',
                             '   BllllllllB  BllllllllB  BllllllllB',
@@ -524,7 +547,7 @@
                             'B             B',
                             'B  P          B',
                             'B             B',
-                            'B  ?      ?  jB',
+                            'B  ?   x  ?  jB',
                             'BBBBBBBBBBBBBBB',
                         ],//Level 4
                         [
@@ -540,7 +563,7 @@
                             'B     B                      B',
                             'B     B                      B',
                             'B                            B',
-                            'B                            B',
+                            'B     x                      B',
                             'B  P  B                      B',
                             'B     B                      B',
                             'B  ?  B S    S    S         jB',
@@ -560,7 +583,7 @@
                             'B    B                      B',
                             'B    B                      B',
                             'B                           B',
-                            'Bj       P                 RB',
+                            'Bj  x    P                 RB',
                             'BBBBBB                      B',
                             '     B   ?                R B',
                             '     BBBBBBBBBBBBBBBBBBBBBBBB',
@@ -579,6 +602,10 @@
                     var drawLevel = function(){
                         blocks = [];
                         rockets = [];
+                        rocketDamage = 30;
+                        fireDamage = 3;
+                        player.jumpPower = -7;
+                        STRONG = false;
                         deaths ++;
                         player.health = 100;
                         player.energy = 100;
@@ -590,6 +617,9 @@
                                     case 'P': //Type that letter into the Bitmap and you get a block of that kind!
                                         player.x = j*20;
                                         player.y = i*20;
+                                    break;
+                                    case 'x':
+                                        blocks.push(new Block(j*20, i*20, 'box'));
                                     break;
                                     case '@': 
                                         blocks.push(new Block(j*20, i*20, 'portal'));
@@ -638,6 +668,11 @@
                         rect(0, 0, 400, 400);//Same thing, just green for gas
                         owfill -= 8;//constantly getting it to return to normal
                         hurtfill -= 8;//Same thing
+                        if(STRONG){
+                            player.jumpPower = -9;
+                            fireDamage = 1;
+                            rocketDamage = 5;
+                        }
                         if(deaths > 15){
                             deaths = -1;
                             level = 0;
@@ -682,6 +717,7 @@
                                     case 'portal':
                                         if(level < levels.length-1){
                                             level ++;
+                                            deaths --;
                                             drawLevel();
                                         }
                                         else{
@@ -689,18 +725,32 @@
                                             drawLevel();
                                         }
                                     break;
+                                    case 'box': 
+                                        blocks[i].x = -100000;
+                                        STRONG = true;
+                                    break;
                                     case 'gas':
                                         owfill = 50;
                                         player.health -= 1.5;
                                     break;
                                     case 'lava':
-                                       hurtfill = 150;
-                                       player.health -= 4;
+                                        hurtfill = 150;
+                                        if(STRONG){
+                                            player.health --;
+                                        }
+                                        else{
+                                            player.health -= 4;
+                                        }
                                     break;
                                     case 'spike':
                                         hurtfill = 150;
-                                        player.health -= 10;
-                                        player.yv = player.jumpPower;
+                                        if(!STRONG){
+                                            player.health -= 5;
+                                        }
+                                        else{
+                                            player.health = player.health;
+                                        }
+                                        player.yv = -7;
                                         player.canJump = false;
                                     break;
                                     case 'sign':
@@ -738,7 +788,7 @@
                                         };
                                     break;
                                     case 'tramp':
-                                        player.yv = player.jumpPower*1.5;
+                                        player.yv = -11;
                                         player.canJump = false;
                                     break;
                                 }
@@ -763,10 +813,12 @@
                                 fires[f].display();
                             }
                         }
+                       
                         if(hits > 0){
                             hurtfill = 60;
                             player.health -= hits * fireDamage;   // your existing health<1 check handles death
                         }
+                        
                         for(var r = rockets.length - 1; r >= 0; r--){
                             rockets[r].update();
                             if(rockets[r].hitPlayer){
@@ -780,6 +832,7 @@
                                 rockets[r].display();
                             }
                         }
+                        
                         popMatrix();
                         fill(100, 100, 100);
                         rect(0, 0, 75, 50);
