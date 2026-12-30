@@ -103,6 +103,7 @@
                     //Powerup Variables!
                     var STRONG = false;
                     var VOID = false;
+                    var ARMOR = false;
 
                     var isDashing = false; //This is to clear up some thorny "energy" problems
                     var canDash = true; //Helps with some powerup issues
@@ -116,6 +117,8 @@
                     var fireSpread = 0.08;
                     var fireDamage = 3;
                     var fireReaction = 60;
+
+                    var showPannel = true;
                                         
                     var rockets = [];
                     var rocketRange = 1000;
@@ -128,7 +131,7 @@
                     var playerFill1 = 255; //These two "playerFill" variables control how the player changes color if he overexerts himself. I'm still working on the backstory
                     var playerFill2 = 0;
 
-                    var level = 9;
+                    var level = 11;
 
                     var FILL;
 
@@ -167,6 +170,9 @@
                         }
                         else if(VOID){
                             FILL = color(random(0, 30), random(0, 30), random(0, 30));
+                        }
+                        else if(ARMOR){
+                            FILL = color(100, 100, 100);
                         }
                         else {
                             FILL = color(playerFill2, 0, playerFill1);
@@ -320,6 +326,7 @@
                                 fill(0, 0, 0, 255);
                                 text("⭐️", this.x+2, this.y+14);
                                 stroke(0);
+                                strokeWeight(1);
                                 fill(255, 255, 255, 10);
                                 rect(this.x, this.y, this.w, this.h);
                             break;
@@ -411,6 +418,16 @@
                                 noStroke();
                                 fill(0);
                                 ellipse(this.x+10, this.y+10, 3, 3);
+                            break;
+                            case 'armor':
+                                stroke(0);
+                                fill(255, 255, 255, 0);
+                                rect(this.x, this.y, this.w, this.h);
+                                noStroke();
+                                fill(100, 100, 100);
+                                textSize(20);
+                                text("⚔", this.x+4, this.y+15);
+                                textSize(11);
                             break;
                         }
                     }
@@ -636,20 +653,45 @@
                             '             B',
                             '   P         B                       ggggg',
                             '             B                       ggggg',
-                            '   ?    v x  B  ^^^^^       lllll    ggggg         R S S R                  @',
+                            '   ?      x  B  ^^^^^       lllll    ggggg         R S S R                  @',
                             'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB         BBBBB',
                         ],//level 9
+                        [
+                            '                            b',
+                            '                            b',
+                            '          B                 b',
+                            '          B                 b',
+                            '          B                 b',
+                            '          B                 b',
+                            '          B                 b',
+                            '    P     B                 b                           R',
+                            '    ?  v  B  ^^^^ R lllll R b  ggggg   R S R S R     x R@R',
+                            'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+                        ],//level 10
+                        [
+                            '',
+                            '   X',
+                            ' P         ',
+                            '           B         B             B',
+                            '           B         B             B',
+                            ' ?         B  R R R  B   S  S  S   B     ^^^^      llll    RRRRR   @',
+                            'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+                            '',
+                            '',
+                        ],//level 11
                     ]
 
                     var drawLevel = function(){
                         blocks = [];
                         rockets = [];
                         rocketDamage = 30;
+                        player.grav = 0.32
                         fireDamage = 3;
                         player.jumpPower = -7;
                         canDash = true;
                         VOID = false;
                         STRONG = false;
+                        ARMOR = false;
                         deaths ++;
                         player.health = 100;
                         player.energy = 100;
@@ -698,6 +740,9 @@
                                     case 'R':
                                         blocks.push(new Block(j*20, i*20, 'launcher'));
                                     break;
+                                    case 'X':
+                                        blocks.push(new Block(j*20, i*20, 'armor'));
+                                    break;
                                 }
                             }
                         }
@@ -706,13 +751,20 @@
                     drawLevel();
 
                     draw = function(){
-                        background(255, 50, 20, 180);
+                        if(!VOID){
+                            background(255, 50, 20, 180);
+                        }
+                        else {
+                            background(75, 75, 75, 175);
+                        }
                         player.move();
                         pushMatrix();
-                        fill(255, 0, 0, hurtfill);
-                        rect(0, 0, 400, 400);//Shows red if player got hit
-                        fill(0, 255, 0, owfill);
-                        rect(0, 0, 400, 400);//Same thing, just green for gas
+                        if(showPannel){
+                            fill(255, 0, 0, hurtfill);
+                            rect(0, 0, 400, 400);//Shows red if player got hit
+                            fill(0, 255, 0, owfill);
+                            rect(0, 0, 400, 400);//Same thing, just green for gas
+                        }
                         owfill -= 8;//constantly getting it to return to normal
                         hurtfill -= 8;//Same thing
                         if(STRONG){
@@ -725,6 +777,16 @@
                             player.grav = 0.13;
                             fireDamage = 0;
                             rocketDamage = 0;
+                            showPannel = false;
+                        }
+                        if(ARMOR){
+                            canDash = false;
+                            player.grav = 0.35;
+                            fireDamage = 0;
+                            rocketDamage = 0;
+                        }
+                        else {
+                            showPannel = true;
                         }
                         
                         if(deaths > 15){
@@ -859,8 +921,14 @@
                                                 text("Now introducing the \nworld of Powerups!", 30, 100);
                                             break;
                                                 case 9:
-                                                text("This one is the Ghost. It enhances \nall movement, and you cannot lose \nenergy. It takes away all spike damage, \nand reduces all other damage, except for gas, \nwhich does MORE damage. This powerup \ndoes not, however, prevent fall deaths.\nGive it a try.\n\n                                                    =>", -30, -20);
-                                            break;
+                                                    text("This one is the Ghost. It enhances \nall movement, and you cannot lose \nenergy. It takes away all spike damage, \nand reduces all other damage, except for gas, \nwhich does MORE damage. This powerup \ndoes not, however, prevent fall deaths.\nGive it a try.\n\n                                                    =>", -30, -20);
+                                                break;
+                                                case 10:
+                                                    text("This one is a curious one called the Void. \nIt essencially turns you into black \nvaopr. You can pass through anything \nEXCEPT bricks, but be careful! \nYou also pass through signs, and they \ndon't give a message when you're \nthe Void. You also can't get other \npowerups when you\'re the void.", 0, 40);
+                                                break;
+                                                case 11:
+                                                    text("       =>\nThis is Armor. It protects you from all \ndamage from projectiles, but nothing else. \nIt makes you slightly heavier, \nand you cannot dash while wearing it. ", 0, 40);
+                                                break;
                                             };
                                         }
                                     break;
@@ -873,6 +941,10 @@
                                     case 'void':
                                         blocks[i].x = -100000;
                                         VOID = true;
+                                    break;
+                                    case 'armor':
+                                        blocks[i].x = -100000000;
+                                        ARMOR = true;
                                     break;
                                 }
                             }
@@ -899,7 +971,7 @@
                        
                         if(hits > 0){
                             hurtfill = 60;
-                            player.health -= hits * fireDamage;   // your existing health<1 check handles death
+                            player.health -= hits * fireDamage;
                         }
                         
                         for(var r = rockets.length - 1; r >= 0; r--){
@@ -917,20 +989,21 @@
                         }
                         
                         popMatrix();
-                        fill(100, 100, 100);
-                        rect(0, 0, 75, 50);
-                        fill(0, 0, 0);
-                        text("Health:", 10, 10);
-                        fill(hurtfill1, hurtfill2, 0);//Showing health AND health status with color!
-                        text(player.health, 50, 10);
-                        fill(0, 0, 0);
-                        text("Deaths: " + deaths, 10, 22);
-                        text("Energy: ", 10, 33);
-                        fill(255, 0, 0);
-                        rect(5, 40, 50, 4);
-                        fill(0, 255, 0);
-                        rect(5, 40, player.energy/2, 4);
-
+                        if(showPannel){
+                            fill(100, 100, 100);
+                            rect(0, 0, 75, 50);
+                            fill(0, 0, 0);
+                            text("Health:", 10, 10);
+                            fill(hurtfill1, hurtfill2, 0);//Showing health AND health status with color!
+                            text(player.health, 50, 10);
+                            fill(0, 0, 0);
+                            text("Deaths: " + deaths, 10, 22);
+                            text("Energy: ", 10, 33);
+                            fill(255, 0, 0);
+                            rect(5, 40, 50, 4);
+                            fill(0, 255, 0);
+                            rect(5, 40, player.energy/2, 4);
+                        }
                     };
                     keyPressed = function(){
                         keys[keyCode] = true;
