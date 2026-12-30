@@ -104,6 +104,7 @@
                     var STRONG = false;
                     var VOID = false;
                     var ARMOR = false;
+                    var CENTURY = false;
 
                     var isDashing = false; //This is to clear up some thorny "energy" problems
                     var canDash = true; //Helps with some powerup issues
@@ -131,7 +132,7 @@
                     var playerFill1 = 255; //These two "playerFill" variables control how the player changes color if he overexerts himself. I'm still working on the backstory
                     var playerFill2 = 0;
 
-                    var level = 11;
+                    var level = 12;
 
                     var FILL;
 
@@ -164,8 +165,12 @@
                     };
                     player.prototype.draw = function(){
                         fill(FILL);
-                        if(STRONG){
+                        if(CENTURY){
                             FILL = color(200 - sin(millis()/100) * 55, 200 + cos(millis()/100) * 55, 200 + sin(millis()/100) * 55, 150);
+                            CanBeOverexerted = false;
+                        }
+                        else if(STRONG){
+                            FILL = color(255, 255, 255, 0);
                             CanBeOverexerted = false;
                         }
                         else if(VOID){
@@ -429,6 +434,12 @@
                                 text("⚔", this.x+4, this.y+15);
                                 textSize(11);
                             break;
+                            case 'CENTURY':
+                                stroke(0);
+                                fill(200 - sin(millis()/100) * 55, 200 + cos(millis()/100) * 55, 200 + sin(millis()/100) * 55, 150);
+                                rect(this.x, this.y, this.w, this.h);
+                                noStroke();
+                            break;
                         }
                     }
                     
@@ -679,6 +690,13 @@
                             '',
                             '',
                         ],//level 11
+                        [
+                            '!',
+                            '',
+                            '  P',
+                            '  ',
+                            'BBBBBBBBBBBBB',
+                        ],
                     ]
 
                     var drawLevel = function(){
@@ -706,6 +724,9 @@
                                     break;
                                     case 'x':
                                         blocks.push(new Block(j*20, i*20, 'box'));
+                                    break;
+                                    case '!':
+                                        blocks.push(new Block(j*20, i*20, 'CENTURY'));
                                     break;
                                     case '@': 
                                         blocks.push(new Block(j*20, i*20, 'portal'));
