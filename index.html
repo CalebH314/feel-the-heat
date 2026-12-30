@@ -204,7 +204,7 @@
                             console.log('Left!!'); // makes sure that the key is registering
                             if(keys[SHIFT] && this.energy > 0 && canDash){
                                 this.xv = -5;
-                                if(!STRONG){
+                                if(CanBeOverexerted){
                                     this.energy -= 0.5;
                                 }
                                 isDashing = true;
@@ -227,7 +227,7 @@
                             console.log('Right!!');
                             if(keys[SHIFT] && this.energy > 0 && canDash){
                                 this.xv = 5;
-                                if(!STRONG){
+                                if(CanBeOverexerted){
                                     this.energy -= 0.5;
                                 }
                                 isDashing = true;
@@ -436,6 +436,7 @@
                             break;
                             case 'CENTURY':
                                 stroke(0);
+                                strokeWeight(1);
                                 fill(200 - sin(millis()/100) * 55, 200 + cos(millis()/100) * 55, 200 + sin(millis()/100) * 55, 150);
                                 rect(this.x, this.y, this.w, this.h);
                                 noStroke();
@@ -691,12 +692,15 @@
                             '',
                         ],//level 11
                         [
-                            '!',
+                            '                                                                 BBBBBBBBBBBBBBBBBBBBBBBBB',
+                            '                                                                   R R R R R S S S S S',
                             '',
-                            '  P',
-                            '  ',
-                            'BBBBBBBBBBBBB',
-                        ],
+                            '        !                     llllllll         ggggggggggg',
+                            '                              llllllll         ggggggggggg',
+                            '  P                           llllllll         ggggggggggg',
+                            '        ^^^^^^^^^^^^          llllllll         ggggggggggg',
+                            'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
+                        ],//level 12
                     ]
 
                     var drawLevel = function(){
@@ -710,6 +714,7 @@
                         VOID = false;
                         STRONG = false;
                         ARMOR = false;
+                        CENTURY = false;
                         deaths ++;
                         player.health = 100;
                         player.energy = 100;
@@ -800,6 +805,10 @@
                             rocketDamage = 0;
                             showPannel = false;
                         }
+                        if(CENTURY){
+                            fireDamage = 0.1;
+                            rocketDamage = 0.3;
+                        }
                         if(ARMOR){
                             canDash = false;
                             player.grav = 0.35;
@@ -876,6 +885,9 @@
                                         else if(VOID){
                                             player.health = player.health;
                                         }
+                                        else if(CENTURY){
+                                            player.health -= 0.05;
+                                        }
                                         else {
                                             player.health --;
                                         }
@@ -890,13 +902,16 @@
                                         else if(VOID){
                                             player.health = player.health;
                                         }
+                                        else if(CENTURY){
+                                            player.health -= 0.1;
+                                        }
                                         else{
                                             player.health -= 4;
                                         }
                                     break;
                                     case 'spike':
                                         hurtfill = 150;
-                                        if(STRONG || VOID){
+                                        if(STRONG || VOID || CENTURY){
                                             player.health = player.health;
                                         }
                                         else {
@@ -953,6 +968,10 @@
                                             };
                                         }
                                     break;
+                                    case 'CENTURY':
+                                        blocks[i].x = -1000000;
+                                        CENTURY = true;
+                                    break;
                                     case 'tramp':
                                         if(!VOID){
                                             player.yv = -11;
@@ -991,7 +1010,9 @@
                         }
                        
                         if(hits > 0){
-                            hurtfill = 60;
+                            if(!VOID){
+                                hurtfill = 60;
+                            }
                             player.health -= hits * fireDamage;
                         }
                         
