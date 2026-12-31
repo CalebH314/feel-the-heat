@@ -994,8 +994,15 @@
                         }
                         player.draw();
                         if(player.health < 1){
-                            drawLevel();
-                            player.health = 100;
+                            if(!CENTURY){
+                                drawLevel();
+                                player.health = 100;
+                            }
+                            else{
+                                CENTURY = false;
+                                VOID = true;
+                                player.health = 100;
+                            }
                         }
                         if(player.y > 1000){
                             drawLevel();
