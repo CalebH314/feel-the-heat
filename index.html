@@ -132,7 +132,7 @@
                     var playerFill1 = 255; //These two "playerFill" variables control how the player changes color if he overexerts himself. I'm still working on the backstory
                     var playerFill2 = 0;
 
-                    var level = 0;
+                    var level = 13;
 
                     var FILL;
 
@@ -569,7 +569,7 @@
                     var levels = [ //building levels, bitmap style! Love that~ (Credit to Liam K of Khan Academy- he made all of this possible with his platformer tutorial). Build your own levels! P sets the player there, B is brick, b is block, ? is sign, S is flamethrower, ^ is spike, j is trampoline, and @ is portal. Have fun!
                         [
                             'BBBBBBBBBBBBBBBBBBBBBBBBB',
-                            'B                    E  B',
+                            'B                       B',
                             'B   P                   B',
                             'B          B      B     B',
                             'B          B      B     B',
@@ -577,7 +577,7 @@
                             'BBBBBBBBBBBBBBBBBBBBBBBBB',
                         ],//Level 0(according to program)
                         [
-                            'P      E',
+                            'P       ',
                             '?       ^^^       @',
                             'BBBBBBBBBBBBBBBBBBBBB',
                         ],//Level 1
@@ -701,6 +701,18 @@
                             '  ?     ^^^^^^^^^^^^          llllllll         ggggggggggg                                                           @3',
                             'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB',
                         ],//level 12
+                        [
+                            '',
+                            '     P        ',
+                            '              BB',
+                            '     ?        BE                  @',
+                            'BBBBBBBBBBBBBBBBBBBBBBB       BBBBBBB',
+                            '                      B       B',
+                            '                      B       B',
+                            '                      B       B',
+                            '                      B^^^^^^^B',
+                            '                      BBBBBBBBB',
+                        ],//level 13
                     ]
 
                     var enemies = [];
@@ -793,12 +805,14 @@
 
                         if(rectRect(this.x, this.y, this.w, this.h, player.x, player.y, player.w, player.h)){
                             if(CENTURY){
+                                hurtfill = 150;
                                 player.health -= 0.05;
                             }
                             else if(VOID || STRONG){
                                 player.health = player.health;
                             }
                             else {
+                                hurtfill = 150;
                                 player.health -= 0.5;
                             }
                         }
@@ -1085,6 +1099,9 @@
                                                 break;
                                                 case 12:
                                                     text("This, my friend, is the CENTURY Powerup. It \ngives you incredible strength, and you \ncannot run out of energy. However, if you do \ndie as the CENTURY, you become the VOID, and that \nmight not be ideal. The CENTURY will(should?) only appear in \nthe most difficlut levels.", -100, 0)
+                                                break;
+                                                case 13:
+                                                    text("This is a Guard. He does follow you around, \nbut he can lose health and die similarly \nto you. Just don't get too friendly with him.", 0, 0)
                                                 break;
                                             };
                                         }
